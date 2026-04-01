@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      font-size: 12px;
+      color: #E8E8E8;
+      padding: 20px 20px 32px 20px;
+      background: #1A1A1A;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      overflow: hidden;
+    }
+    .logo img { width: 100%; height: 100%; display: block; }
+    .header-text h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+    .header-text p {
+      color: #777;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    /* Section labels */
+    .section-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-bottom: 8px;
+    }
+
+    /* Buttons */
+    button {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      margin-bottom: 6px;
+    }
+    .btn-action {
+      background: #2A2A2A;
+      color: #E8E8E8;
+      border: 1px solid #333;
+    }
+    .btn-action:hover { background: #333; border-color: #444; }
+    .btn-desc {
+      font-weight: 400;
+      font-size: 10px;
+      opacity: 0.5;
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Divider */
+    .divider {
+      border-top: 1px solid #2A2A2A;
+      margin: 14px 0;
+    }
+
+    /* Loading state */
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid #333;
+      border-top-color: #BCE7F4;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text {
+      color: #999;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .loading-sub {
+      color: #555;
+      font-size: 10px;
+      margin-top: 4px;
+    }
+
+    /* Complete state */
+    .complete-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+      text-align: center;
+    }
+    .check-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #2A2A2A;
+      border: 2px solid #4DC878;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      font-size: 18px;
+    }
+    .complete-title {
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .complete-detail {
+      color: #777;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    /* Labels & Inputs for metadata */
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 10px;
+      color: #777;
+      margin-bottom: 4px;
+      margin-top: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #333;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: inherit;
+      background: #252525;
+      color: #E8E8E8;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #BCE7F4;
+      background: #2A2A2A;
+    }
+    select { cursor: pointer; }
+    textarea { resize: vertical; min-height: 56px; }
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .actions button { flex: 1; text-align: center; }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== ACTION PICKER ===== -->
+  <div id="view-actions" class="view active">
+    <div class="header">
+      <div class="logo">
+        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjE1IiBoZWlnaHQ9IjIxNSIgdmlld0JveD0iMCAwIDIxNSAyMTUiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHg9IjAuNzA2NTQxIiB5PSIwLjcwNjU0MSIgd2lkdGg9IjIxMi43OCIgaGVpZ2h0PSIyMTIuNzgiIHJ4PSIyMS4yMjQ1IiBmaWxsPSIjQkNFN0Y0Ii8+CjxyZWN0IHg9IjAuNzA2NTQxIiB5PSIwLjcwNjU0MSIgd2lkdGg9IjIxMi43OCIgaGVpZ2h0PSIyMTIuNzgiIHJ4PSIyMS4yMjQ1IiBzdHJva2U9IiNEREREREQiIHN0cm9rZS13aWR0aD0iMS40MTMwOCIvPgo8cGF0aCBkPSJNMTkxLjMzOSAxNDQuNDczVjE3Mi45MDlDMTkxLjMzOSAxODIuOTY0IDE4My4xNjYgMTkxLjEyMSAxNzMuMDg0IDE5MS4xMjFIMjcuODczNUMyMy40MDI2IDE5MS4xMjEgMjEuMTYxNSAxODUuNzI2IDI0LjMyMzcgMTgyLjU3Mkw1OC4zNjE1IDE0OC42MjlDNjEuMDI5NCAxNDUuOTY4IDY0LjY1MjMgMTQ0LjQ3MyA2OC40MjY3IDE0NC40NzNIMTkxLjM1SDE5MS4zMzlaIiBmaWxsPSJibGFjayIvPgo8cGF0aCBkPSJNMTkxLjMzOSA4MC4yMzk3VjEwOC42N0MxOTEuMzM5IDExOC43MjYgMTgzLjE2NiAxMjYuODgyIDE3My4wNzkgMTI2Ljg4Mkg4MC4xNjAyTDEyMi43NjMgODQuMzk2NUMxMjUuNDMxIDgxLjczNTUgMTI5LjA0OSA4MC4yMzk3IDEzMi44MjMgODAuMjM5N0gxOTEuMzQ0SDE5MS4zMzlaIiBmaWxsPSJibGFjayIvPgo8cGF0aCBkPSJNMTkxLjM0MSAyOC4wODg5VjQ0LjQ0MTNDMTkxLjM0MSA1NC40OTcgMTgzLjE2OSA2Mi42NTM2IDE3My4wODEgNjIuNjUzNkgxNDQuNTY0TDE4Mi43NyAyNC41NDg0QzE4NS45MzIgMjEuMzk0NCAxOTEuMzQxIDIzLjYyOTYgMTkxLjM0MSAyOC4wODg5WiIgZmlsbD0iYmxhY2siLz4KPC9zdmc+Cg==" alt="Assembly" />
+      </div>
+      <div class="header-text">
+        <h2>Assembly</h2>
+        <p>Move to the page you want to assemble, then pick an action.</p>
+      </div>
+    </div>
+
+    <div class="section-label">Organize</div>
+
+    <button class="btn-action" id="btnSetupTemplate">
+      Set Up Template
+      <span class="btn-desc">Brief panel, flow sections, notes, explorations</span>
+    </button>
+
+
+    <div class="divider"></div>
+
+    <div class="section-label">Navigate</div>
+
+    <button class="btn-action" id="btnAddToIndex">
+      Add to Index
+      <span class="btn-desc">Link this page in the navigation index</span>
+    </button>
+  </div>
+
+  <!-- ===== LOADING STATE ===== -->
+  <div id="view-loading" class="view">
+    <div class="loading-container">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loadingText">Assembling your page...</div>
+      <div class="loading-sub" id="loadingSub">Setting up template structure</div>
+    </div>
+  </div>
+
+  <!-- ===== COMPLETE STATE ===== -->
+  <div id="view-complete" class="view">
+    <div class="complete-container">
+      <div class="check-circle">&#10003;</div>
+      <div class="complete-title" id="completeTitle">Page assembled!</div>
+      <div class="complete-detail" id="completeDetail">Template applied and added to index.</div>
+    </div>
+  </div>
+
+  <!-- ===== METADATA EDITOR ===== -->
+  <div id="view-metadata" class="view">
+    <div class="header">
+      <div class="logo">
+        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjE1IiBoZWlnaHQ9IjIxNSIgdmlld0JveD0iMCAwIDIxNSAyMTUiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHg9IjAuNzA2NTQxIiB5PSIwLjcwNjU0MSIgd2lkdGg9IjIxMi43OCIgaGVpZ2h0PSIyMTIuNzgiIHJ4PSIyMS4yMjQ1IiBmaWxsPSIjQkNFN0Y0Ii8+CjxyZWN0IHg9IjAuNzA2NTQxIiB5PSIwLjcwNjU0MSIgd2lkdGg9IjIxMi43OCIgaGVpZ2h0PSIyMTIuNzgiIHJ4PSIyMS4yMjQ1IiBzdHJva2U9IiNEREREREQiIHN0cm9rZS13aWR0aD0iMS40MTMwOCIvPgo8cGF0aCBkPSJNMTkxLjMzOSAxNDQuNDczVjE3Mi45MDlDMTkxLjMzOSAxODIuOTY0IDE4My4xNjYgMTkxLjEyMSAxNzMuMDg0IDE5MS4xMjFIMjcuODczNUMyMy40MDI2IDE5MS4xMjEgMjEuMTYxNSAxODUuNzI2IDI0LjMyMzcgMTgyLjU3Mkw1OC4zNjE1IDE0OC42MjlDNjEuMDI5NCAxNDUuOTY4IDY0LjY1MjMgMTQ0LjQ3MyA2OC40MjY3IDE0NC40NzNIMTkxLjM1SDE5MS4zMzlaIiBmaWxsPSJibGFjayIvPgo8cGF0aCBkPSJNMTkxLjMzOSA4MC4yMzk3VjEwOC42N0MxOTEuMzM5IDExOC43MjYgMTgzLjE2NiAxMjYuODgyIDE3My4wNzkgMTI2Ljg4Mkg4MC4xNjAyTDEyMi43NjMgODQuMzk2NUMxMjUuNDMxIDgxLjczNTUgMTI5LjA0OSA4MC4yMzk3IDEzMi44MjMgODAuMjM5N0gxOTEuMzQ0SDE5MS4zMzlaIiBmaWxsPSJibGFjayIvPgo8cGF0aCBkPSJNMTkxLjM0MSAyOC4wODg5VjQ0LjQ0MTNDMTkxLjM0MSA1NC40OTcgMTgzLjE2OSA2Mi42NTM2IDE3My4wODEgNjIuNjUzNkgxNDQuNTY0TDE4Mi43NyAyNC41NDg0QzE4NS45MzIgMjEuMzk0NCAxOTEuMzQxIDIzLjYyOTYgMTkxLjM0MSAyOC4wODg5WiIgZmlsbD0iYmxhY2siLz4KPC9zdmc+Cg==" alt="Assembly" />
+      </div>
+      <div class="header-text">
+        <h2 id="metaPageName">Edit Metadata</h2>
+        <p id="metaSubtitle">Set product area, status, and problem statement</p>
+      </div>
+    </div>
+
+    <label for="productArea">Product Area</label>
+    <input id="productArea" type="text" list="productAreaList" placeholder="e.g. Onboarding" />
+    <datalist id="productAreaList"></datalist>
+
+    <label for="status">Status</label>
+    <select id="status">
+      <option value="Exploring" selected>Exploring</option>
+      <option value="In Review">In Review</option>
+      <option value="Building">Building</option>
+      <option value="Shipped">Shipped</option>
+      <option value="Parked">Parked</option>
+    </select>
+
+    <label for="problemStatement">Problem Statement</label>
+    <textarea id="problemStatement" placeholder="Describe the problem this work addresses..."></textarea>
+
+    <div class="actions">
+      <button class="btn-action" id="btnCancel2">Cancel</button>
+      <button class="btn-action" id="btnSaveMeta" style="margin-bottom:0">Save</button>
+    </div>
+  </div>
+
+  <script>
+    function showView(id) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function showLoading(text, sub) {
+      document.getElementById("loadingText").textContent = text || "Assembling your page...";
+      document.getElementById("loadingSub").textContent = sub || "";
+      showView("view-loading");
+    }
+
+    function showComplete(title, detail) {
+      document.getElementById("completeTitle").textContent = title || "Done!";
+      document.getElementById("completeDetail").textContent = detail || "";
+      showView("view-complete");
+    }
+
+    window.onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+      if (!msg) return;
+
+      if (msg.type === "init") {
+        if (msg.productAreas) {
+          const datalist = document.getElementById("productAreaList");
+          datalist.innerHTML = "";
+          msg.productAreas.forEach((area) => {
+            const opt = document.createElement("option");
+            opt.value = area;
+            datalist.appendChild(opt);
+          });
+        }
+
+        if (msg.command === "setup") {
+          showView("view-actions");
+
+          const navBtn = document.getElementById("btnAddToIndex");
+          if (msg.isInIndex) {
+            navBtn.innerHTML = 'Update Index<span class="btn-desc">Refresh the navigation with latest pages</span>';
+          }
+        }
+
+        if (msg.command === "edit-metadata") {
+          showView("view-metadata");
+          document.getElementById("metaPageName").textContent = msg.pageName || "Edit Metadata";
+          document.getElementById("metaSubtitle").textContent = "Set metadata for " + (msg.pageName || "this page");
+
+          if (msg.meta) {
+            document.getElementById("productArea").value = msg.meta.productArea || "";
+            document.getElementById("status").value = msg.meta.status || "Exploring";
+            document.getElementById("problemStatement").value = msg.meta.problemStatement || "";
+          }
+        }
+      }
+
+      // Loading/complete messages from sandbox
+      if (msg.type === "loading") {
+        showLoading(msg.text, msg.sub);
+      }
+      if (msg.type === "complete") {
+        showComplete(msg.title, msg.detail);
+      }
+    };
+
+    // Setup actions
+    function sendAfterRender(type, loadText, loadSub) {
+      showLoading(loadText, loadSub);
+      // Wait for spinner to render before sending to sandbox
+      requestAnimationFrame(function() {
+        setTimeout(function() {
+          parent.postMessage({ pluginMessage: { type: type } }, "*");
+        }, 50);
+      });
+    }
+
+    document.getElementById("btnSetupTemplate").addEventListener("click", function() {
+      sendAfterRender("setup-template", "Setting up template...", "Creating brief panel, sections, and notes");
+    });
+
+    document.getElementById("btnAddToIndex").addEventListener("click", function() {
+      sendAfterRender("add-to-index", "Updating index...", "Building navigation with page links");
+    });
+
+    // Metadata actions
+    document.getElementById("btnSaveMeta").addEventListener("click", () => {
+      parent.postMessage({
+        pluginMessage: {
+          type: "submit-edit-meta",
+          data: {
+            productArea: document.getElementById("productArea").value.trim(),
+            status: document.getElementById("status").value,
+            problemStatement: document.getElementById("problemStatement").value.trim(),
+          }
+        }
+      }, "*");
+    });
+
+    document.getElementById("btnCancel2").addEventListener("click", () => {
+      parent.postMessage({ pluginMessage: { type: "cancel" } }, "*");
+    });
+  </script>
+</body>
+</html>

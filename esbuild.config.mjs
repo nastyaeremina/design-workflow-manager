@@ -1,0 +1,24 @@
+import * as esbuild from "esbuild";
+import { copyFileSync } from "fs";
+
+const watch = process.argv.includes("--watch");
+
+const buildOptions = {
+  entryPoints: ["src/code.ts"],
+  bundle: true,
+  outfile: "dist/code.js",
+  platform: "neutral",
+  target: "es2017",
+  format: "iife",
+  logLevel: "info",
+};
+
+if (watch) {
+  const ctx = await esbuild.context(buildOptions);
+  await ctx.watch();
+  console.log("Watching for changes...");
+} else {
+  await esbuild.build(buildOptions);
+  copyFileSync("ui/ui.html", "dist/ui.html");
+  console.log("Build complete. UI copied to dist/ui.html");
+}

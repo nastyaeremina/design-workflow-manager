@@ -1,0 +1,16 @@
+{
+  "name": "Design Workflow Manager",
+  "id": "1621196094882721466",
+  "api": "1.0.0",
+  "main": "dist/code.js",
+  "ui": "dist/ui.html",
+  "documentAccess": "dynamic-page",
+  "editorType": ["figma"],
+  "networkAccess": { "allowedDomains": ["none"] },
+  "menu": [
+    { "name": "Set Up Page", "command": "setup" },
+    { "name": "Rebuild Index", "command": "rebuild-index" },
+    { "separator": true },
+    { "name": "Edit Page Metadata", "command": "edit-metadata" }
+  ]
+}
